@@ -580,6 +580,30 @@ a:hover { color: var(--color-primary-light); }
   font-weight: 500;
 }
 
+/* ─── Helper Banner (goal scoring guidance) ──────────────────────────────── */
+.helper-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  margin: 0 0 var(--space-lg);
+  background: var(--color-primary-alpha);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(246, 145, 29, 0.25);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.helper-banner p {
+  margin: 0;
+  color: inherit;
+}
+
+.helper-banner svg {
+  color: var(--color-primary-dark);
+}
+
 /* ─── Utilities ──────────────────────────────────────────────────────────── */
 .text-muted  { color: var(--color-text-muted); }
 .text-center { text-align: center; }

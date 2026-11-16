@@ -11,9 +11,9 @@ import {
   getBandDescription, getProcurementAdvice,
   getGoalMaturityLabel, getGoalPriorityLevel,
 } from "@/lib/scoring";
+import { exportReportPdf } from "@/lib/results/export-pdf";
 import {
   DownloadSimple,
-  Printer,
   Trophy,
   Warning,
   CheckCircle,
@@ -167,10 +167,12 @@ export default function ResultsPage() {
   const [profile, setProfile] = useState<ProfileData>({});
   const [isTablet, setIsTablet] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const narrow = isTablet; // Keep alias for legacy padding calculations
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
   const [openGoalAccordion, setOpenGoalAccordion] = useState<string | null>(null);
+
+  const narrow = isTablet;
+  const mobile = isMobile;
 
   useEffect(() => {
     const onResize = () => {
@@ -191,35 +193,19 @@ export default function ResultsPage() {
   }, [router]);
 
   const downloadPdf = async () => {
-    if (!reportRef.current || isGeneratingPdf) return;
+    if (!resultData || isGeneratingPdf) return;
     setIsGeneratingPdf(true);
-    // Wait for state updates and Framer Motion animations to complete for all accordions
-    await new Promise(r => setTimeout(r, 400));
-    
     try {
-      const html2canvas = (await import("html2canvas")).default;
-      const { jsPDF } = await import("jspdf");
-      
-      const canvas = await html2canvas(reportRef.current, { 
-        scale: 2, 
-        useCORS: true, 
-        backgroundColor: "#f7f7f5", 
-        logging: false 
+      const safeName = (profile.company_name ?? "Results").replace(/\s+/g, "-");
+      await exportReportPdf({
+        result: resultData,
+        profile,
+        fileName: `WiBC-GED-${safeName}.pdf`,
       });
-      
-      const img = canvas.toDataURL("image/png");
-      const pdf = new jsPDF({ 
-        orientation: "portrait", 
-        unit: "px", 
-        format: [canvas.width / 2, canvas.height / 2]
-      });
-      
-      pdf.addImage(img, "PNG", 0, 0, canvas.width / 2, canvas.height / 2);
-      pdf.save(`WiBC-GED-${(profile.company_name ?? "Results").replace(/\s+/g, "-")}.pdf`);
-    } catch (e) { 
-      console.error(e); 
-    } finally { 
-      setIsGeneratingPdf(false); 
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsGeneratingPdf(false);
     }
   };
 
@@ -314,7 +300,7 @@ export default function ResultsPage() {
               </div>
             </div>
 
-            <div data-html2canvas-ignore="true" style={{ display: "flex", gap: "0.5rem" }}>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
               <button
                 onClick={downloadPdf}
                 disabled={isGeneratingPdf}
@@ -340,7 +326,7 @@ export default function ResultsPage() {
           {/* Score summary banner */}
           <div style={{
             display: "grid",
-            gridTemplateColumns: isMobile ? "1fr" : (isTablet ? "1fr 1fr" : "200px 1fr 1fr 1fr"),
+            gridTemplateColumns: mobile ? "1fr" : (narrow ? "1fr 1fr" : "200px 1fr 1fr 1fr"),
             alignItems: "stretch",
             gap: "0",
             background: "var(--color-surface-2)",
@@ -349,7 +335,7 @@ export default function ResultsPage() {
             overflow: "hidden",
           }}>
             {/* Overall score block */}
-            <div style={{ padding: "1.5rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", background: "#FFEDB8", borderRight: isMobile ? "none" : "1px solid var(--color-border)", borderBottom: isTablet ? "1px solid var(--color-border)" : "none" }}>
+            <div style={{ padding: "1.5rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", background: "#FFEDB8", borderRight: mobile ? "none" : "1px solid var(--color-border)", borderBottom: narrow ? "1px solid var(--color-border)" : "none" }}>
               <p style={{ fontFamily: bodyFont, fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "#92620a", margin: "0 0 0.5rem" }}>Your Overall Score</p>
               <div style={{ fontFamily: headFont, fontSize: "3.25rem", fontWeight: 400, color: "#000", lineHeight: 1, display: "flex", alignItems: "baseline", gap: "2px" }}>
                 {total_score}<span style={{ fontFamily: bodyFont, fontSize: "1.1rem", color: "var(--color-text-muted)", fontWeight: 400 }}>/35</span>
@@ -368,7 +354,7 @@ export default function ResultsPage() {
             </div>
 
             {/* Strongest */}
-            <div style={{ padding: "1.25rem 1.5rem", borderRight: isTablet ? "none" : "1px solid var(--color-border)", borderBottom: isTablet ? "1px solid var(--color-border)" : "none", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ padding: "1.25rem 1.5rem", borderRight: narrow ? "none" : "1px solid var(--color-border)", borderBottom: narrow ? "1px solid var(--color-border)" : "none", display: "flex", flexDirection: "column", justifyContent: "center" }}>
               <p style={{ fontFamily: bodyFont, fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--color-text-muted)", margin: "0 0 0.5rem", display: "flex", alignItems: "center", gap: "0.3rem" }}>
                 <CheckCircle size={12} weight="fill" color="#166534" /> Your greatest strength
               </p>
@@ -380,7 +366,7 @@ export default function ResultsPage() {
             </div>
 
             {/* Priority focus */}
-            <div style={{ padding: "1.25rem 1.5rem", borderRight: isMobile ? "none" : "1px solid var(--color-border)", borderBottom: isMobile ? "1px solid var(--color-border)" : "none", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ padding: "1.25rem 1.5rem", borderRight: mobile ? "none" : "1px solid var(--color-border)", borderBottom: mobile ? "1px solid var(--color-border)" : "none", display: "flex", flexDirection: "column", justifyContent: "center" }}>
               <p style={{ fontFamily: bodyFont, fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--color-text-muted)", margin: "0 0 0.5rem", display: "flex", alignItems: "center", gap: "0.3rem" }}>
                 <Warning size={12} weight="fill" color="#b91c1c" /> Biggest opportunity to improve
               </p>
@@ -495,7 +481,7 @@ export default function ResultsPage() {
               const pc = PRIORITY_CONFIG[pl];
               const PIcon = pc.Icon;
               const hasNext = !!nextLevel;
-              const isOpenGoal = isGeneratingPdf || openGoalAccordion === goal.id;
+              const isOpenGoal = openGoalAccordion === goal.id;
 
               return (
                 <div key={goal.id} style={{ borderRadius: R.md, border: "1px solid rgba(0,0,0,0.06)", overflow: "hidden", background: "#fff", boxShadow: "0 4px 12px rgba(0,0,0,0.02)" }}>
@@ -554,10 +540,10 @@ export default function ResultsPage() {
                   <AnimatePresence initial={false}>
                     {isOpenGoal && (
                       <motion.div
-                        initial={isGeneratingPdf ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+                        initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: isGeneratingPdf ? 0 : 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+                        transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
                         style={{ overflow: "hidden" }}
                       >
                         {/* Goal body — two columns on wide, stacked on narrow */}
@@ -634,7 +620,7 @@ export default function ResultsPage() {
               const pl = getGoalPriorityLevel(score);
               const pc = PRIORITY_CONFIG[pl];
               const PIcon = pc.Icon;
-              const isOpen = isGeneratingPdf || openAccordion === goal.id;
+              const isOpen = openAccordion === goal.id;
               const level = goal.levels.find(l => l.value === score);
               const nextLevel = goal.levels.find(l => l.value === score + 1);
 
@@ -682,7 +668,7 @@ export default function ResultsPage() {
                       <p style={{ fontFamily: bodyFont, fontWeight: 600, color: "#000", fontSize: "0.9rem", margin: "0 0 0.1rem" }}>{goal.title}</p>
                       <p style={{ fontFamily: bodyFont, fontSize: "0.75rem", color: "var(--color-text-muted)", margin: 0 }}>{getGoalMaturityLabel(score)}</p>
                     </div>
-                    {!isMobile && (
+                    {!mobile && (
                       <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", flexShrink: 0 }}>
                         <div style={{ width: "90px" }}><ScoreBar score={score} /></div>
                         <span style={{ fontFamily: bodyFont, fontWeight: 700, fontSize: "0.875rem", color: pc.color }}>{score}/5</span>
@@ -879,8 +865,8 @@ export default function ResultsPage() {
             {getProcurementAdvice(maturity_band as any)}
           </p>
 
-          {!isGeneratingPdf && (
-            <div data-html2canvas-ignore="true" style={{ borderTop: "1px solid rgba(255, 187, 43, 0.2)", paddingTop: "1.5rem", display: "flex", flexWrap: "wrap", gap: "1rem", justifyContent: "space-between", alignItems: "center", marginTop: "1.75rem" }}>
+          {(
+            <div style={{ borderTop: "1px solid rgba(255, 187, 43, 0.2)", paddingTop: "1.5rem", display: "flex", flexWrap: "wrap", gap: "1rem", justifyContent: "space-between", alignItems: "center", marginTop: "1.75rem" }}>
               <p style={{ fontFamily: bodyFont, fontSize: "0.95rem", color: "var(--color-text)", margin: 0, maxWidth: "600px", lineHeight: 1.5 }}>
                 <strong>Ready to take the next step?</strong> Join the Women in Business Charter and access structured support, peer-learning, and sector recognition. Contact us to discuss how the charter can help you improve your gender equity maturity.
               </p>

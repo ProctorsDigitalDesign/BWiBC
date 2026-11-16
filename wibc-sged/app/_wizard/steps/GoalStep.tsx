@@ -1,6 +1,10 @@
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Info, Loader2 } from "lucide-react";
 import type { Goal } from "@/lib/goals";
 import { StepNav } from "../ui";
+
+const LEVEL_GUIDANCE =
+  "How to choose your level: Select the tier that reflects your predominant, everyday organisational practice (approx. 80% alignment). You do not need to meet every single descriptor to qualify for a level.";
+
 
 type GoalStepProps = {
   goal: Goal;
@@ -78,6 +82,11 @@ export function GoalStep({
             transformOrigin: "center",
           }}
         />
+      </div>
+
+      <div className="helper-banner" role="note">
+        <Info size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: "0.1rem" }} />
+        <p>{LEVEL_GUIDANCE}</p>
       </div>
 
       <div className="scale-grid cols-1" role="group" aria-label={`Maturity options for ${goal.title}`}>
