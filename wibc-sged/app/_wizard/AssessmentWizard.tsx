@@ -3,6 +3,7 @@
 import { useState, useEffect, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GOALS } from "@/lib/goals";
+import { isMetricsStepComplete, validateMetricsStep } from "@/lib/onboarding/validation/metrics";
 import { TOTAL_STEPS } from "./constants";
 import {
   DRAFT_STORAGE_KEY,
@@ -12,7 +13,6 @@ import {
   type OnboardingState,
 } from "./types";
 import { ProgressBar } from "./ProgressBar";
-import { OtherTooltip } from "./OtherTooltip";
 import { ContactDetailsStep } from "./steps/ContactDetailsStep";
 import { OrganisationProfileStep } from "./steps/OrganisationProfileStep";
 import { MetricsLogoStep } from "./steps/MetricsLogoStep";
@@ -139,7 +139,7 @@ export default function AssessmentWizard() {
       return Boolean(onboarding.companyName && onboarding.physicalAddress && onboarding.industrySector && onboarding.description);
     }
     if (step === 2) {
-      return Boolean(onboarding.totalHeadcount && onboarding.totalFte && onboarding.workforceFemale && onboarding.workforceMale);
+      return isMetricsStepComplete(onboarding);
     }
     if (step === 3) {
       return Boolean(paymentData.cardName && paymentData.cardNumber && paymentData.cardExpiry && paymentData.cardCvc);
@@ -214,14 +214,9 @@ export default function AssessmentWizard() {
   };
 
   const validateOrganisationMetrics = () => {
-    const errs: Record<string, string> = {};
-    if (!onboarding.totalHeadcount) errs.totalHeadcount = "Total headcount is required";
-    if (!onboarding.totalFte) errs.totalFte = "Total FTE is required";
-    if (!onboarding.workforceFemale || !onboarding.workforceMale) {
-      errs.composition = "Workforce female and male percentages are required";
-    }
-    setOnboardingErrors(errs);
-    return Object.keys(errs).length === 0;
+    const { ok, errors } = validateMetricsStep(onboarding);
+    setOnboardingErrors(errors);
+    return ok;
   };
 
   const validatePayment = () => {
@@ -408,7 +403,6 @@ export default function AssessmentWizard() {
           )}
         </div>
       </div>
-      <OtherTooltip />
     </div>
   );
 }
