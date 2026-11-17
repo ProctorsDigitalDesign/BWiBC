@@ -11,10 +11,7 @@ export type ExportReportPdfOptions = {
   fileName: string;
 };
 
-/**
- * Build a vector PDF from report data (not a screenshot of the page).
- * Avoids html2canvas font/spacing bugs on mobile and desktop.
- */
+/** Vector PDF from report data — avoids html2canvas font/spacing bugs. */
 export async function exportReportPdf({
   result,
   profile,

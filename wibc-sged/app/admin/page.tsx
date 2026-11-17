@@ -98,14 +98,12 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   
-  // Table States
   const [searchQuery, setSearchQuery] = useState("");
   const [filterBand, setFilterBand] = useState<string>("All");
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>({ key: "score", direction: "desc" });
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  // Selection States
   const [selectedSupplierId, setSelectedSupplierId] = useState<string | null>(null);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<string | null>(null);
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
@@ -238,7 +236,6 @@ export default function AdminPage() {
     setSortConfig({ key, direction });
   };
 
-  // ─── Data Processing ──────────────────────────────────────────────────
   
   let filteredSuppliers = suppliers.filter((s) =>
     s.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -289,7 +286,6 @@ export default function AdminPage() {
   const allScores = suppliers.flatMap(s => (s.sged_assessments || []).map((a: any) => a.total_score));
   const avgScore = allScores.length > 0 ? (allScores.reduce((sum, val) => sum + val, 0) / allScores.length).toFixed(1) : "—";
 
-  // Chart Data
   const radarData = useMemo(() => {
     const scores = {
       flexible_working: 0, senior_representation: 0, executive_accountability: 0,
@@ -320,7 +316,6 @@ export default function AdminPage() {
     return Object.entries(counts).filter(([_, v]) => v > 0).map(([name, value]) => ({ name, value }));
   }, [suppliers]);
 
-  // Selected supplier logic
   const selectedSupplier = suppliers.find(s => s.id === selectedSupplierId);
   const assessments = selectedSupplier?.sged_assessments || [];
   
@@ -333,7 +328,6 @@ export default function AdminPage() {
 
   const activeAssessment = assessments.find((a: any) => a.id === selectedAssessmentId);
 
-  // ─── Render Login ─────────────────────────────────────────────────────
 
   if (!isAuthenticated) {
     return (
@@ -378,7 +372,6 @@ export default function AdminPage() {
     );
   }
 
-  // ─── Render Dashboard ─────────────────────────────────────────────────
 
   const SortIcon = ({ columnKey }: { columnKey: string }) => {
     if (sortConfig?.key !== columnKey) return <ChevronUp size={14} style={{ opacity: 0.3 }} />;

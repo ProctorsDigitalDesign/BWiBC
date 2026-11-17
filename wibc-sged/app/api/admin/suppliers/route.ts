@@ -1,14 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
 
-/**
- * Admin-only route: returns all suppliers joined with their latest assessment.
- *
- * Protected by a shared secret passed via the `x-admin-secret` header.
- * Use: GET /api/admin/suppliers
- */
 export async function GET(request: NextRequest) {
-  // ── Auth guard ──────────────────────────────────────────────────────────
   const secret = request.headers.get('x-admin-secret')
   if (!secret || secret !== process.env.ADMIN_SECRET) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -17,7 +10,6 @@ export async function GET(request: NextRequest) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = createAdminClient() as any
 
-  // Fetch all suppliers with their most recent assessment
   const { data, error }: { data: unknown[] | null; error: { message: string } | null } = await db
     .from('suppliers')
     .select(`

@@ -10,21 +10,11 @@ export interface GoalScores {
   sponsorship_networks: number
 }
 
-/**
- * Calculates the total score (0–35) from the 7 individual goal scores (0–5 each).
- */
 export function calculateTotalScore(scores: GoalScores): number {
   return Object.values(scores).reduce((sum, v) => sum + v, 0)
 }
 
-/**
- * Maps a total score to the correct maturity band label.
- *
- *  0–10  → Emerging
- * 11–20  → Developing
- * 21–30  → Strategic
- * 31–35  → Innovating
- */
+/** 0–10 Emerging · 11–20 Developing · 21–29 Strategic · 31–35 Innovating */
 export function getMaturityBand(totalScore: number): MaturityBand {
   if (totalScore <= 10) return 'Emerging'
   if (totalScore <= 20) return 'Developing'
@@ -32,9 +22,6 @@ export function getMaturityBand(totalScore: number): MaturityBand {
   return 'Innovating'
 }
 
-/**
- * Returns the procurement / signatory advice based on the maturity band.
- */
 export function getProcurementAdvice(band: MaturityBand): string {
   const advice: Record<MaturityBand, string> = {
     Emerging:
@@ -49,9 +36,6 @@ export function getProcurementAdvice(band: MaturityBand): string {
   return advice[band]
 }
 
-/**
- * Returns a short description of the maturity band for display in the scorecard.
- */
 export function getBandDescription(band: MaturityBand): string {
   const descriptions: Record<MaturityBand, string> = {
     Emerging:
@@ -66,9 +50,6 @@ export function getBandDescription(band: MaturityBand): string {
   return descriptions[band]
 }
 
-/**
- * Maps a 1–5 goal score to the corresponding maturity level label.
- */
 export function getGoalMaturityLabel(score: number): string {
   const labels: Record<number, string> = {
     0: 'Not Assessed',
@@ -81,9 +62,6 @@ export function getGoalMaturityLabel(score: number): string {
   return score > 0 ? `Level ${score} (${labels[score]})` : (labels[score] ?? 'Not Assessed')
 }
 
-/**
- * Returns a priority level ('high' | 'medium' | 'strong') based on score.
- */
 export function getGoalPriorityLevel(score: number): 'high' | 'medium' | 'strong' {
   if (score <= 2) return 'high'
   if (score === 3) return 'medium'

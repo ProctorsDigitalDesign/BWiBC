@@ -8,7 +8,6 @@ export type StepCardProps = {
   style?: CSSProperties;
   headerStyle?: CSSProperties;
   bodyStyle?: CSSProperties;
-  /** When false, skip the standard intake header block */
   showHeader?: boolean;
 };
 

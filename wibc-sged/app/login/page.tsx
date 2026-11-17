@@ -35,7 +35,6 @@ function LoginForm() {
         return;
       }
 
-      // On success, redirect to the requested page
       router.push(redirect);
       router.refresh();
     } catch {

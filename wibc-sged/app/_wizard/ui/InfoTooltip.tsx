@@ -5,20 +5,14 @@ import { Info } from "lucide-react";
 
 export type InfoTooltipProps = {
   content: ReactNode;
-  /** Icon size in px */
   size?: number;
-  /** Prefer CSS hover tooltip (FTE style) when content is short enough for .tooltip-text */
   variant?: "hover" | "anchored";
   width?: number;
   style?: CSSProperties;
   iconColor?: string;
 };
 
-/**
- * Accessible info tooltip.
- * - `hover`: uses existing .tooltip-container / .tooltip-text CSS
- * - `anchored`: tip positioned relative to the icon (survives overflow / layout)
- */
+/** `hover` uses .tooltip-text CSS; `anchored` positions under the icon (overflow-safe). */
 export function InfoTooltip({
   content,
   size = 14,

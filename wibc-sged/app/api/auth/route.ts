@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 const COOKIE_NAME = 'wibc_tool_auth';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
-// Simple constant-time string comparison to prevent timing attacks
+// Constant-time compare (timing-safe)
 function safeCompare(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let mismatch = 0;

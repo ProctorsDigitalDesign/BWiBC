@@ -8,12 +8,9 @@ export type StepNavProps = {
   nextLabel?: ReactNode;
   backDisabled?: boolean;
   nextDisabled?: boolean;
-  /** Use submit for forms (e.g. payment) */
   nextType?: "button" | "submit";
   hideBack?: boolean;
-  /** Spacer when no back button (contact step) */
   showBackSpacer?: boolean;
-  /** Optional content between Back and Next (e.g. progress) */
   middle?: ReactNode;
   justify?: CSSProperties["justifyContent"];
   gap?: string;

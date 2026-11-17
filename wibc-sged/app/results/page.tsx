@@ -37,7 +37,6 @@ import {
   Target,
 } from "@phosphor-icons/react";
 
-/* ── Types ──────────────────────────────────────────────────────────────── */
 interface ResultData {
   total_score: number;
   maturity_band: string;
@@ -61,7 +60,6 @@ interface ProfileData {
   quartile_upper_male?: string;
 }
 
-/* ── Design constants (match globals.css tokens) ─────────────────────── */
 const R = {
   sm: "6px",
   md: "10px",
@@ -93,7 +91,6 @@ const PRIORITY_CONFIG = {
   strong: { label: "Strong",        color: "#166534", bg: "#f0faf5", border: "#bbf7d0", Icon: CheckCircle },
 };
 
-/* ── Sub-components ──────────────────────────────────────────────────── */
 function ScoreBar({ score, max = 5 }: { score: number; max?: number }) {
   return (
     <div style={{ display: "flex", gap: "3px", flex: 1 }}>
@@ -109,7 +106,6 @@ function ScoreBar({ score, max = 5 }: { score: number; max?: number }) {
   );
 }
 
-/* Pill badge */
 function Pill({ children, bg, color, border }: { children: React.ReactNode; bg: string; color: string; border: string }) {
   return (
     <span style={{
@@ -125,7 +121,6 @@ function Pill({ children, bg, color, border }: { children: React.ReactNode; bg: 
   );
 }
 
-/* Icon container */
 function IconBox({ Icon, size = 20 }: { Icon: React.ElementType; size?: number }) {
   return (
     <div style={{
@@ -142,7 +137,6 @@ function IconBox({ Icon, size = 20 }: { Icon: React.ElementType; size?: number }
   );
 }
 
-/* Section header with serif title */
 function SectionHead({ Icon, title, sub }: { Icon: React.ElementType; title: string; sub?: string }) {
   return (
     <div style={{ display: "flex", alignItems: "flex-start", gap: "0.875rem", marginBottom: "1.75rem" }}>
@@ -159,7 +153,6 @@ function SectionHead({ Icon, title, sub }: { Icon: React.ElementType; title: str
   );
 }
 
-/* ── Main page ──────────────────────────────────────────────────────────── */
 export default function ResultsPage() {
   const router = useRouter();
   const reportRef = useRef<HTMLDivElement>(null);
@@ -225,7 +218,6 @@ export default function ResultsPage() {
   const weakest = byScore[byScore.length - 1];
   const priorityOrder = [...goalsWithScores].sort((a, b) => a.score - b.score);
 
-  // Demographics
   const f = parseFloat(profile.workforce_female ?? "0") || 0;
   const m = parseFloat(profile.workforce_male ?? "0") || 0;
   const nb = parseFloat(profile.workforce_non_binary ?? "0") || 0;
@@ -253,7 +245,6 @@ export default function ResultsPage() {
     { subject: "Accountability",   score: scores.executive_accountability ?? 0, fullMark: 5 },
   ];
 
-  /* shared card style */
   const card: React.CSSProperties = {
     background: "#fff",
     borderRadius: R.lg,
@@ -268,8 +259,6 @@ export default function ResultsPage() {
 
   return (
     <div ref={reportRef} style={{ background: "var(--color-bg)", minHeight: "100vh" }}>
-
-      {/* ── Hero / Report Header ───────────────────────────────────────── */}
       <div style={{ background: "#fff", borderBottom: "1px solid var(--color-border)", padding: narrow ? "1.5rem 0 1.75rem" : "2rem 0 2.25rem" }}>
         <div style={{ maxWidth: "1200px", margin: "0 auto", padding: narrow ? "0 1rem" : "0 1.5rem" }}>
 
@@ -387,11 +376,7 @@ export default function ResultsPage() {
           </div>
         </div>
       </div>
-
-      {/* ── Page body ───────────────────────────────────────────────────── */}
       <div style={{ maxWidth: "1200px", margin: "0 auto", padding: narrow ? "1.5rem 1rem" : "2rem 1.5rem" }}>
-
-        {/* ── Radar + Quick Scores ───────────────────────────────────── */}
         <div style={{ display: "grid", gridTemplateColumns: narrow ? "1fr" : "1fr 1fr", gap: "1.25rem", marginBottom: "1.25rem" }}>
           <div style={card}>
             <SectionHead Icon={ChartLineUp} title="Health check radar" sub="A visual snapshot of your strengths and areas for growth" />
@@ -466,8 +451,6 @@ export default function ResultsPage() {
             </div>
           </div>
         </div>
-
-        {/* ── Per-goal breakdown ──────────────────────────────────────── */}
         <div style={{ ...card, marginBottom: "1.25rem" }}>
           <SectionHead Icon={Buildings} title="Your roadmap to improvement" sub="Clear, practical steps to advance each area of your business" />
 
@@ -607,8 +590,6 @@ export default function ResultsPage() {
             })}
           </div>
         </div>
-
-        {/* ── Priority Action Matrix ──────────────────────────────────── */}
         <div style={{ ...card, marginBottom: "1.25rem", padding: 0, overflow: "hidden" }}>
           <div style={{ padding: narrow ? "1.5rem 1.25rem" : "2rem" }}>
             <SectionHead Icon={SortAscending} title="Where to focus first" sub="Start with these high-impact areas to get the best results quickly" />
@@ -798,8 +779,6 @@ export default function ResultsPage() {
             })}
           </div>
         </div>
-
-        {/* ── Demographics ────────────────────────────────────────────── */}
         {hasDemo && (
           <div style={{ ...card, marginBottom: "1.25rem" }}>
             <SectionHead Icon={Users} title="Your team makeup" sub="A snapshot of the gender balance data you provided" />
@@ -847,8 +826,6 @@ export default function ResultsPage() {
             )}
           </div>
         )}
-
-        {/* ── Next Steps CTA ──────────────────────────────────────────── */}
         <div 
           onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 12px 32px rgba(245,166,35,0.15)"; }}
           onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 24px rgba(0,0,0,0.06)"; }}

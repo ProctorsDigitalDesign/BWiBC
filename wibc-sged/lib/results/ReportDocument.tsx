@@ -483,5 +483,4 @@ export function ReportDocument({
   );
 }
 
-// Keep GoalScores type import used for scoring helpers alignment
 export type { GoalScores };

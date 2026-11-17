@@ -24,14 +24,7 @@ type AssessmentWithSupplier = {
   } | null
 }
 
-/**
- * Admin-only route: exports all supplier assessments as a CSV file.
- *
- * Protected by a shared secret passed via the `x-admin-secret` header.
- * Use: GET /api/admin/export
- */
 export async function GET(request: NextRequest) {
-  // ── Auth guard ──────────────────────────────────────────────────────────
   const secret = request.headers.get('x-admin-secret')
   if (!secret || secret !== process.env.ADMIN_SECRET) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -70,7 +63,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Database error', detail: error.message }, { status: 500 })
   }
 
-  // ── Build CSV ────────────────────────────────────────────────────────────
   const csvHeaders = [
     'Assessment ID',
     'Submitted At',

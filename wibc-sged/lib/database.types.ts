@@ -1,7 +1,4 @@
-/**
- * TypeScript types auto-generated from the Supabase schema.
- * These mirror the SQL tables defined in supabase/schema.sql.
- */
+/** Mirrors supabase/schema.sql */
 
 export type MaturityBand = 'Emerging' | 'Developing' | 'Strategic' | 'Innovating'
 

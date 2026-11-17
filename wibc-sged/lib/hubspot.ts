@@ -8,7 +8,6 @@ interface HubSpotContactProperties {
   firstname: string
   lastname: string
   company: string
-  // Custom SGED properties
   sged_total_score: number
   sged_maturity_band: MaturityBand
   sged_flexible_working: number
@@ -20,10 +19,6 @@ interface HubSpotContactProperties {
   sged_sponsorship_networks: number
 }
 
-/**
- * Searches HubSpot for a contact by email address.
- * Returns the contact ID if found, or null if not found.
- */
 async function findContactByEmail(email: string, token: string): Promise<string | null> {
   const response = await fetch(
     `${HUBSPOT_API_BASE}/crm/v3/objects/contacts/search`,
@@ -56,9 +51,6 @@ async function findContactByEmail(email: string, token: string): Promise<string 
   return data.results?.[0]?.id ?? null
 }
 
-/**
- * Creates a new HubSpot contact with the supplier's details and SGED scores.
- */
 async function createContact(
   properties: HubSpotContactProperties,
   token: string
@@ -81,9 +73,6 @@ async function createContact(
   return data.id
 }
 
-/**
- * Updates an existing HubSpot contact with new SGED scores.
- */
 async function updateContact(
   contactId: string,
   properties: Partial<HubSpotContactProperties>,
@@ -107,11 +96,6 @@ async function updateContact(
   }
 }
 
-/**
- * Main entry point: upserts (creates or updates) a HubSpot contact with SGED data.
- *
- * @returns The HubSpot contact ID.
- */
 export async function upsertHubSpotContact(params: {
   contactName: string
   contactEmail: string
@@ -167,9 +151,6 @@ export async function upsertHubSpotContact(params: {
   }
 }
 
-/**
- * Submits a waitlist entry to a specific HubSpot form.
- */
 export async function submitWaitlistFormToHubSpot(params: {
   firstname: string
   lastname: string
