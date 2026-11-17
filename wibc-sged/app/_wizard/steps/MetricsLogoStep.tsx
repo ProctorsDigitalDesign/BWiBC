@@ -3,7 +3,12 @@ import { Info, Trash2, Upload } from "lucide-react";
 import type { OnboardingState } from "../types";
 import { InfoTooltip, NumberField, StepCard, StepNav } from "../ui";
 
-const OTHER_TOOLTIP = "non-binary, intersex, prefer not to say, other";
+const DEMOGRAPHIC_GUIDANCE_TOOLTIP =
+  "Female and Male follow statutory binary sex categories used for HMRC / Gender Pay Gap reporting. Other is for inclusive gender identity monitoring (for example non-binary, intersex, prefer not to say, or another identity).";
+
+const OTHER_TOOLTIP =
+  "Inclusive gender identity monitoring (not statutory GPG sex categories): non-binary, intersex, prefer not to say, or other.";
+
 
 const QUARTILE_ROWS = [
   {
@@ -95,8 +100,18 @@ export function MetricsLogoStep({
           <p style={{ margin: "0 0 0.75rem", fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
             Workforce composition and pay quartile figures can be left blank if you do not have this data.
           </p>
-          <span className="form-label" style={{ marginBottom: "0.75rem", display: "block", fontSize: "0.85rem" }}>
+          <span
+            className="form-label"
+            style={{
+              marginBottom: "0.75rem",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.35rem",
+              fontSize: "0.85rem",
+            }}
+          >
             Workforce composition (%)
+            <InfoTooltip content={DEMOGRAPHIC_GUIDANCE_TOOLTIP} size={14} variant="hover" width={280} />
           </span>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px" }}>
             <NumberField
@@ -130,7 +145,7 @@ export function MetricsLogoStep({
                   }}
                 >
                   Other
-                  <InfoTooltip content={OTHER_TOOLTIP} size={12} variant="anchored" />
+                  <InfoTooltip content={OTHER_TOOLTIP} size={12} variant="hover" width={240} />
                 </span>
               }
               value={onboarding.workforceNonBinary}
@@ -215,7 +230,7 @@ export function MetricsLogoStep({
                       }}
                     >
                       %
-                      <InfoTooltip content={OTHER_TOOLTIP} size={12} variant="anchored" />
+                      <InfoTooltip content={OTHER_TOOLTIP} size={12} variant="hover" width={240} />
                     </span>
                   </th>
                 </tr>

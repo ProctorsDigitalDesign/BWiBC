@@ -13,11 +13,14 @@ export type StepNavProps = {
   hideBack?: boolean;
   /** Spacer when no back button (contact step) */
   showBackSpacer?: boolean;
+  /** Optional content between Back and Next (e.g. progress) */
+  middle?: ReactNode;
   justify?: CSSProperties["justifyContent"];
   gap?: string;
   style?: CSSProperties;
   showCredits?: boolean;
   nextStyle?: CSSProperties;
+  className?: string;
 };
 
 export function StepNav({
@@ -30,16 +33,20 @@ export function StepNav({
   nextType = "button",
   hideBack = false,
   showBackSpacer = false,
+  middle,
   justify,
   gap,
   style,
   showCredits = true,
   nextStyle,
+  className,
 }: StepNavProps) {
   return (
     <>
       <div
-        className="form-nav"
+        className={["form-nav", middle ? "form-nav--with-middle" : "", className]
+          .filter(Boolean)
+          .join(" ")}
         style={{
           marginTop: "1rem",
           justifyContent: justify,
@@ -58,6 +65,7 @@ export function StepNav({
             {backLabel}
           </button>
         ) : null}
+        {middle ? <div className="form-nav-middle">{middle}</div> : null}
         <button
           type={nextType}
           className="btn btn-primary"

@@ -450,6 +450,8 @@ a:hover { color: var(--color-primary-light); }
 }
 
 .scale-button {
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -531,6 +533,70 @@ a:hover { color: var(--color-primary-light); }
 
 .scale-button.selected .scale-desc-text { color: #000000; }
 
+.scale-button-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Sticky Back/Next on goal steps — outside .card so choice borders can't paint over it */
+.goal-step {
+  position: relative;
+}
+
+.goal-step-sticky-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 200;
+  margin-top: 1rem;
+  padding: 0.9rem var(--space-lg) calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  background-color: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.goal-step-sticky-nav .form-nav {
+  margin-top: 0;
+}
+
+.form-nav--with-middle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.form-nav-middle {
+  min-width: 0;
+  width: 100%;
+}
+
+.goal-step-sticky-nav .progress-wrapper {
+  margin-bottom: 0;
+  width: 100%;
+}
+
+.goal-step-sticky-nav .progress-meta {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+  width: 100%;
+}
+
+.goal-step-sticky-nav .progress-label,
+.goal-step-sticky-nav .progress-pct {
+  flex-shrink: 0;
+}
+
+.goal-step-sticky-nav .progress-track {
+  background: #f0efec;
+}
+
 /* ─── Nav Footer ─────────────────────────────────────────────────────────── */
 .form-nav {
   display: flex;
@@ -595,9 +661,23 @@ a:hover { color: var(--color-primary-light); }
   line-height: 1.45;
 }
 
+.helper-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
 .helper-banner p {
   margin: 0;
   color: inherit;
+}
+
+.helper-banner-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  color: #000000;
 }
 
 .helper-banner svg {
@@ -659,10 +739,36 @@ a:hover { color: var(--color-primary-light); }
     width: 100%;
     margin-left: 0;
   }
+  .form-nav--with-middle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "progress progress"
+      "back next";
+    gap: var(--space-md);
+    flex-direction: unset;
+  }
+  .form-nav--with-middle .form-nav-middle {
+    grid-area: progress;
+  }
+  .form-nav--with-middle .btn-secondary {
+    grid-area: back;
+    width: 100%;
+  }
+  .form-nav--with-middle .btn-primary {
+    grid-area: next;
+    width: 100%;
+  }
   .progress-meta {
     flex-direction: column;
     align-items: center;
     gap: 0.25rem;
+  }
+  .goal-step-sticky-nav .progress-meta {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
   }
 }
 
@@ -683,7 +789,7 @@ a:hover { color: var(--color-primary-light); }
   }
   to {
     opacity: 1;
-    transform: translateX(0) translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -694,7 +800,7 @@ a:hover { color: var(--color-primary-light); }
   }
   to {
     opacity: 1;
-    transform: translateX(0) translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -721,27 +827,23 @@ a:hover { color: var(--color-primary-light); }
   }
 }
 
-/* Enter classes */
+/* Enter classes — no persistent transform/will-change (breaks position:sticky) */
 .step-enter-next {
   animation: slideInFromRight 0.8s ease-in-out both;
-  will-change: opacity, transform;
 }
 
 .step-enter-prev {
   animation: slideInFromLeft 0.8s ease-in-out both;
-  will-change: opacity, transform;
 }
 
 /* Exit classes */
 .step-exit-next {
   animation: slideOutToLeft 0.3s ease-in both;
-  will-change: opacity, transform;
   pointer-events: none;
 }
 
 .step-exit-prev {
   animation: slideOutToRight 0.3s ease-in both;
-  will-change: opacity, transform;
   pointer-events: none;
 }
 
@@ -857,6 +959,37 @@ a:hover { color: var(--color-primary-light); }
   visibility: visible;
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* Anchored info tip — stays under the icon (not viewport-fixed) */
+.info-tooltip-anchored-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  z-index: 9999;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+  font-weight: normal;
+  white-space: normal;
+  text-align: left;
+}
+
+.info-tooltip-anchored-tip::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent transparent #1e293b transparent;
 }
 
 @keyframes quartileTooltipIn {
