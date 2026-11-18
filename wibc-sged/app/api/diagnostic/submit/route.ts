@@ -1,50 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
 import { calculateTotalScore, getMaturityBand } from '@/lib/scoring'
-import { upsertHubSpotContact } from '@/lib/hubspot'
+import { dryRunLog, isDryRun } from '@/lib/dry-run'
 import type { GoalScores } from '@/lib/scoring'
-import type { Database, MaturityBand } from '@/lib/database.types'
+import type { DiagnosticSubmitPayload } from '@/lib/onboarding/diagnostic-payload'
+import type { Database } from '@/lib/database.types'
+
+export type { DiagnosticSubmitPayload }
 
 type SupplierRow = Database['public']['Tables']['suppliers']['Row']
 type AssessmentRow = Database['public']['Tables']['sged_assessments']['Row']
-
-export interface DiagnosticSubmitPayload {
-  // Step 1A — Supplier intake
-  company_name: string
-  contact_name: string
-  contact_email: string
-  company_size?: string
-  industry_sector: string
-  
-  job_title?: string
-  is_primary_contact?: boolean
-  alternative_contacts?: any
-  physical_address?: string
-  description?: string
-  logo_url?: string
-  
-  total_headcount?: number | null
-  total_fte?: number | null
-  workforce_female?: number | null
-  workforce_male?: number | null
-  workforce_non_binary?: number | null
-  
-  quartile_lower_female?: number | null
-  quartile_lower_male?: number | null
-  quartile_lower_non_binary?: number | null
-  quartile_lower_middle_female?: number | null
-  quartile_lower_middle_male?: number | null
-  quartile_lower_middle_non_binary?: number | null
-  quartile_upper_middle_female?: number | null
-  quartile_upper_middle_male?: number | null
-  quartile_upper_middle_non_binary?: number | null
-  quartile_upper_female?: number | null
-  quartile_upper_male?: number | null
-  quartile_upper_non_binary?: number | null
-
-  // Step 1B — 7-goal scores
-  scores: GoalScores
-}
 
 export async function POST(request: NextRequest) {
   let payload: DiagnosticSubmitPayload
@@ -55,7 +19,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
 
-  // ── Validate required fields ─────────────────────────────────────────────
   const requiredFields: (keyof DiagnosticSubmitPayload)[] = [
     'company_name',
     'contact_name',
@@ -74,7 +37,6 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Validate all 7 scores are present and in range 0–5
   const scoreFields: (keyof GoalScores)[] = [
     'flexible_working',
     'senior_representation',
@@ -95,15 +57,38 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // ── Calculate score & band ───────────────────────────────────────────────
   const totalScore = calculateTotalScore(payload.scores)
   const maturityBand = getMaturityBand(totalScore)
 
-  // ── Persist to Supabase ──────────────────────────────────────────────────
+  if (isDryRun()) {
+    dryRunLog('diagnostic/submit — skipping Supabase + HubSpot', {
+      company: payload.company_name,
+      email: payload.contact_email,
+      totalScore,
+      maturityBand,
+    })
+    return NextResponse.json(
+      {
+        success: true,
+        dry_run: true,
+        assessment_id: 'dry-run-local',
+        total_score: totalScore,
+        maturity_band: maturityBand,
+        scores: payload.scores,
+        hubspot_synced: false,
+      },
+      { status: 201 }
+    )
+  }
+
+  // Dynamic import: missing env must not break dry-run route loads
+  const { createAdminClient } = await import('@/lib/supabase')
+  const { upsertHubSpotContact } = await import('@/lib/hubspot')
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = createAdminClient() as any
 
-  // Upsert supplier (by email — prevents duplicate profiles)
+  // Upsert by email to avoid duplicate supplier profiles
   const { data: supplier, error: supplierError }: { data: SupplierRow | null; error: { message: string } | null } = await db
     .from('suppliers')
     .upsert(
@@ -133,7 +118,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  // Insert a new assessment record (each submission is a new snapshot in time)
+  // New row per submission (history snapshot)
   const { data: assessment, error: assessmentError }: { data: AssessmentRow | null; error: { message: string } | null } = await db
     .from('sged_assessments')
     .insert({
@@ -171,7 +156,6 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  // ── Sync to HubSpot (non-blocking — failures don't break submission) ─────
   let hubspotId: string | null = null
   try {
     hubspotId = await upsertHubSpotContact({
@@ -191,10 +175,9 @@ export async function POST(request: NextRequest) {
     }
   } catch (hubspotError) {
     console.error('[HubSpot] Sync error (non-fatal):', hubspotError)
-    // We do NOT return an error — the submission is still valid without HubSpot
+    // HubSpot failure must not fail the submission
   }
 
-  // ── Return the result to the client ─────────────────────────────────────
   return NextResponse.json(
     {
       success: true,

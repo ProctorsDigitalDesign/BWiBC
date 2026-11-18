@@ -1,6 +1,5 @@
 'use server'
-import { createAdminClient } from '@/lib/supabase'
-import { submitWaitlistFormToHubSpot } from '@/lib/hubspot'
+import { dryRunLog, isDryRun } from '@/lib/dry-run'
 
 export async function submitInterest(formData: FormData) {
   const name = formData.get('name') as string
@@ -13,7 +12,14 @@ export async function submitInterest(formData: FormData) {
     return { error: 'All fields are required.' }
   }
 
+  if (isDryRun()) {
+    dryRunLog('waitlist — skipping Supabase + HubSpot', { name, surname, company, email })
+    return { success: true, dry_run: true }
+  }
+
   try {
+    const { createAdminClient } = await import('@/lib/supabase')
+    const { submitWaitlistFormToHubSpot } = await import('@/lib/hubspot')
     const supabaseAdmin = createAdminClient()
 
     const { error } = await supabaseAdmin
@@ -27,7 +33,6 @@ export async function submitInterest(formData: FormData) {
       } as any)
 
     if (error) {
-      // Catch unique constraint violation for email
       if (error.code === '23505') {
         return { error: 'This email is already registered on the waitlist.' }
       }
@@ -35,7 +40,6 @@ export async function submitInterest(formData: FormData) {
       return { error: 'An unexpected error occurred. Please try again later.' }
     }
 
-    // Sync to HubSpot (non-blocking)
     try {
       await submitWaitlistFormToHubSpot({
         firstname: name,

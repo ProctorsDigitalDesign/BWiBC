@@ -1,10 +1,6 @@
-/**
- * Metrics & logo step (wizard step 2 / Step 1A) — single source of truth
- * for required vs optional fields.
- *
- * GPG workforce composition and pay quartile fields are optional.
- * Headcount and FTE remain required.
- */
+/** GPG workforce/quartile fields optional; headcount + FTE required. */
+
+import type { ValidationResult } from "./types";
 
 export type MetricsStepValues = {
   totalHeadcount: string;
@@ -29,11 +25,10 @@ export type MetricsStepValues = {
 
 export type FieldRequirement = {
   required: boolean;
-  /** Presentation group — optional GPG block in the UI */
+  /** Optional GPG UI group */
   group?: "gpg";
 };
 
-/** Field metadata used by validation and UI labelling. */
 export const METRICS_STEP_FIELDS = {
   totalHeadcount: { required: true },
   totalFte: { required: true },
@@ -55,12 +50,9 @@ export const METRICS_STEP_FIELDS = {
   logoPreview: { required: false },
 } as const satisfies Record<keyof MetricsStepValues, FieldRequirement>;
 
-export type MetricsValidationResult = {
-  ok: boolean;
-  errors: Record<string, string>;
-};
+export type MetricsValidationResult = ValidationResult;
 
-export function validateMetricsStep(data: MetricsStepValues): MetricsValidationResult {
+export function validateMetricsStep(data: MetricsStepValues): ValidationResult {
   const errors: Record<string, string> = {};
 
   if (!data.totalHeadcount.trim()) {
@@ -70,15 +62,12 @@ export function validateMetricsStep(data: MetricsStepValues): MetricsValidationR
     errors.totalFte = "Total FTE is required";
   }
 
-  // GPG composition + quartile fields: intentionally optional (see METRICS_STEP_FIELDS)
-
   return {
     ok: Object.keys(errors).length === 0,
     errors,
   };
 }
 
-/** Same rules as validateMetricsStep — use for Next button enablement. */
 export function isMetricsStepComplete(data: MetricsStepValues): boolean {
   return validateMetricsStep(data).ok;
 }

@@ -3,7 +3,6 @@ import { StepCard, StepNav } from "../ui";
 
 type PaymentStepProps = {
   submitError: string;
-  isPaying: boolean;
   isRedirectingToStripe: boolean;
   onCheckout: () => void;
   onBack: () => void;
@@ -11,7 +10,6 @@ type PaymentStepProps = {
 
 export function PaymentStep({
   submitError,
-  isPaying,
   isRedirectingToStripe,
   onCheckout,
   onBack,
@@ -119,7 +117,7 @@ export function PaymentStep({
 
         <StepNav
           onBack={onBack}
-          backDisabled={isPaying}
+          backDisabled={isRedirectingToStripe}
           nextType="submit"
           nextDisabled={isRedirectingToStripe}
           nextLabel={
