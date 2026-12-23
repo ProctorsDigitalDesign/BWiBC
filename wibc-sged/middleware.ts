@@ -3,13 +3,13 @@ import type { NextRequest } from 'next/server';
 
 const COOKIE_NAME = 'wibc_tool_auth';
 
-// Public routes that do NOT require the tool password
+// Routes that skip the tool password gate
 const PUBLIC_PATHS = [
   '/login',
   '/waitlist',
-  '/api/auth',         // the auth endpoint itself
-  '/api/stripe',       // Stripe webhook / checkout (must remain public)
-  '/_next',            // Next.js assets
+  '/api/auth',
+  '/api/stripe',
+  '/_next',
   '/favicon.ico',
   '/LOGO.webp',
   '/background-waitlist.png',
@@ -23,17 +23,19 @@ function isPublic(pathname: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Allow public paths through unconditionally
+  // Skip the tool password gate in local development
+  if (process.env.NODE_ENV === 'development') {
+    return NextResponse.next();
+  }
+
   if (isPublic(pathname)) {
     return NextResponse.next();
   }
 
-  // Check for the authentication cookie
   const authCookie = request.cookies.get(COOKIE_NAME);
 
   if (!authCookie || authCookie.value !== 'authenticated') {
-    // Redirect to /login with the original path as a query param so
-    // we can send the user back after successful authentication.
+    // Preserve destination for post-login redirect
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
     loginUrl.searchParams.set('from', pathname);
@@ -44,7 +46,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Run on all routes except Next.js internals and static files
   matcher: [
     '/((?!_next/static|_next/image|favicon.ico).*)',
   ],
