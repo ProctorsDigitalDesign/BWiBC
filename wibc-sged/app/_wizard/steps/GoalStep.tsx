@@ -35,9 +35,6 @@ export function GoalStep({
   onBack,
 }: GoalStepProps) {
   const isLastGoal = goalIndex === goalsCount - 1;
-  const iconSources = ["/step-image.png", "/step2-icon.png", "/step3-icon.png"];
-  const currentIcon = iconSources[goalIndex % iconSources.length];
-
   return (
     <div className="goal-step">
       <div className="card">
@@ -71,21 +68,6 @@ export function GoalStep({
               {goal.question}
             </p>
           </div>
-          <img
-            src={currentIcon}
-            alt=""
-            style={{
-              width: "168px",
-              height: "auto",
-              flexShrink: 0,
-              transform: currentIcon.includes("step-image")
-                ? "scale(1.05)"
-                : currentIcon.includes("step2-icon")
-                  ? "scale(0.88)"
-                  : "scale(1.25)",
-              transformOrigin: "center",
-            }}
-          />
         </div>
 
         <div className="helper-banner" role="note">
