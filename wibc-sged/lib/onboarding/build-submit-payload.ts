@@ -83,7 +83,7 @@ export function buildSubmitPayload(
     quartile_upper_male: parseOptionalFloat(onboarding.quartileUpperMale),
     quartile_upper_non_binary: parseOptionalFloat(onboarding.quartileUpperNonBinary),
 
-    scores: scores as GoalScores,
+    scores: scores as unknown as GoalScores,
   };
 }
 
